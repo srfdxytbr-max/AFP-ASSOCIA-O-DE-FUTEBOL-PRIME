@@ -70,3 +70,17 @@ tbody tr,.game{animation:rise .4s ease both} tbody tr:nth-child(2n),.game:nth-ch
 .live a{display:flex;align-items:center;gap:.3rem;padding:.25rem .6rem;background:var(--panel);border:1px solid var(--line);border-radius:99px;font-weight:600}
 .live b{background:var(--blue);padding:0 .5rem;border-radius:6px}.live .crest{width:1.5rem;height:1.5rem;margin:0;line-height:1.5rem}
 @keyframes blink{50%{opacity:.2}}
+.chave{background:radial-gradient(circle at 50% 40%,#0b3aa8,#031448);border:1px solid var(--blue);border-radius:16px;padding:1.5rem 1rem;overflow-x:auto}
+.chave h2{text-align:center;border:0;text-transform:uppercase;font-size:2.2rem}
+.lados{display:flex;align-items:center;justify-content:center;gap:.6rem;width:max-content;min-width:100%}
+.node,.pair{display:flex;align-items:center}.kids{display:flex;flex-direction:column}
+.pair{gap:.3rem;padding:.3rem 0}.chave em{font-style:normal;font-size:.75rem;font-weight:700;text-align:center;white-space:nowrap}
+.ball{display:grid;place-items:center;flex:none;width:2.6rem;height:2.6rem;border-radius:50%;border:2px solid #7fb0ff;background:#06205f;font-size:.65rem;font-weight:800;overflow:hidden}
+.ball img{width:75%;height:75%;object-fit:contain}.ball.big{width:5rem;height:5rem;border-color:#ffd24a}
+.win{display:flex;flex-direction:column;align-items:center;position:relative;margin-left:1rem;min-width:2.6rem}.win em{position:absolute;top:100%}
+.win::before{content:"";position:absolute;right:100%;top:1.3rem;width:1rem;border-top:2px solid #7fb0ff}
+.br{position:relative;padding:.5rem 1rem .5rem 0}
+.br::after{content:"";position:absolute;right:0;width:1rem;border-right:2px solid #7fb0ff}
+.br:first-child::after{top:50%;bottom:0;border-top:2px solid #7fb0ff}.br:last-child::after{top:0;bottom:50%;border-bottom:2px solid #7fb0ff}
+.direita,.direita .ball,.direita em{transform:scaleX(-1)}
+.centro{display:flex;flex-direction:column;align-items:center;gap:.4rem;min-width:7rem;text-align:center}.taca{font-size:3.5rem}

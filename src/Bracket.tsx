@@ -1,11 +1,22 @@
 import type {Data} from './db'
-const phase=(n:number)=>({1:'Final',2:'Semifinal',4:'Quartas de final',8:'Oitavas de final'} as Record<number,string>)[n]??'Primeira fase'
-export default function Bracket({d,comp,Crest}:{d:Data;comp:any;Crest:(p:{c:any})=>any}){
+export default function Bracket({d,comp}:{d:Data;comp:any;Crest?:unknown}){
  const ms=d.matches.filter(m=>m.competition_id===comp.id&&m.slot!=null)
  const first=ms.filter(m=>m.round===1).length
  if(!first)return <p className="empty">Chaveamento ainda não gerado.</p>
- const rounds=Math.log2(first)+1,club=(id:number)=>d.clubs.find(c=>c.id===id)
- const team=(m:any,side:'home'|'away')=>{const c=m&&club(m[side+'_id']);return <div>{c?<><Crest c={c}/><span>{c.name}</span></>:<span className="tbd">A definir</span>}<b>{m?.[side+'_goals']}{m?.['pen_'+side]!=null&&<small> ({m['pen_'+side]})</small>}</b></div>}
- return <><div className="bracket">{Array.from({length:rounds},(_,r)=>{const n=first>>r;return <div key={r}><h3>{phase(n)}</h3><ol>{Array.from({length:n},(_,s)=>{const m=ms.find(x=>x.round===r+1&&x.slot===s);return <li key={s}>{team(m,'home')}{team(m,'away')}</li>})}</ol></div>})}</div>
-  {comp.champion_id&&<p className="champion"><Crest c={club(comp.champion_id)}/><span><small>Campeão</small><b>{club(comp.champion_id)?.name}</b></span></p>}</>
+ const rounds=Math.log2(first)+1
+ const get=(r:number,s:number)=>ms.find(m=>m.round===r&&m.slot===s)
+ const winner=(m:any)=>m?.status!=='finalizada'?undefined:m.home_goals+(m.pen_home??0)/1000>m.away_goals+(m.pen_away??0)/1000?m.home_id:m.away_id
+ const score=(m:any)=>m&&m.status!=='agendada'?`${m.home_goals??0}${m.pen_home!=null?` (${m.pen_home})`:''} x ${m.pen_away!=null?`(${m.pen_away}) `:''}${m.away_goals??0}`:''
+ const ball=(id?:number,cls='')=>{const c=d.clubs.find(c=>c.id===id);return <span className={'ball '+cls} title={c?.name}>{c&&(c.crest_url?<img src={c.crest_url} alt={c.name}/>:c.acronym)}</span>}
+ const node=(r:number,s:number):any=>{const m=get(r,s);return <div className="node">
+  <div className="kids">{r===1
+   ?<div className="pair">{ball(m?.home_id)}<em>{score(m)||'x'}</em>{ball(m?.away_id)}</div>
+   :[0,1].map(i=><div key={i} className="br">{node(r-1,2*s+i)}</div>)}</div>
+  <div className="win">{ball(winner(m))}{r>1&&<em>{score(m)}</em>}</div></div>}
+ const final=get(rounds,0),champ=d.clubs.find(c=>c.id===comp.champion_id)
+ return <div className="chave"><h2>Fase mata-mata</h2><div className="lados">
+  {rounds>1?<div className="lado">{node(rounds-1,0)}</div>:ball(final?.home_id)}
+  <div className="centro"><span className="taca">🏆</span>{ball(comp.champion_id,'big')}<b>{champ?champ.name:'Final'}</b><em>{score(final)}</em></div>
+  {rounds>1?<div className="lado direita">{node(rounds-1,1)}</div>:ball(final?.away_id)}
+ </div></div>
 }

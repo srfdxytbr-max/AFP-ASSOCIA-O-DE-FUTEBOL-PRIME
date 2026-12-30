@@ -46,10 +46,10 @@ function App(){
   <div className="cols"><section><h2>Próximas partidas</h2><Games d={d} list={d.matches.filter(m=>m.status!=='finalizada').sort(by).slice(0,4)}/></section>
   <section><h2>Últimos resultados</h2><Games d={d} list={d.matches.filter(m=>m.status==='finalizada').sort(by).reverse().slice(0,4)}/></section>
   {['A','B'].map(n=>{const c=current('Série '+n);return <section key={n} className="panel"><h2><a href={'#/serie/'+n}>Série {n}</a></h2>{c?<Table d={d} comp={c} short/>:<p className="empty">Ainda não cadastrada.</p>}</section>})}</div></>}
- return <><nav><a className="brand" href="#/"><span>AFP</span>Associação de Futebol Prime</a>
+ return <><nav><a className="brand" href="#/"><img src="/logo.png" alt=""/>Associação de Futebol Prime</a>
   <button className="burger" aria-expanded={open} onClick={()=>setOpen(!open)}>Menu</button>
-  <div className={open?'menu open':'menu'}>{links.map(([to,l])=><a key={to} href={'#/'+to} aria-current={path===to?'page':undefined}>{l}</a>)}</div></nav>
-  {page===''&&<div className="hero"><div><h1>Associação de Futebol Prime</h1><p>O futebol MPS em um novo nível.</p><a className="cta" href="#/serie/A">Ver classificação</a><a className="cta ghost" href="#/clubes">Conhecer os clubes</a></div></div>}
+  <div className={open?'menu open':'menu'}>{links.map(([to,l])=><a key={to} href={'#/'+to} aria-current={path===to?'page':undefined}>{l}</a>)}<a className="discord" href="https://discord.gg/CkfmCYFXp4" target="_blank" rel="noreferrer"><img src="/discord.png" alt=""/>Discord</a></div></nav>
+  {page===''&&<div className="hero"><img className="emblem" src="/logo.png" alt="Logo da AFP"/><div><h1>Associação de Futebol Prime</h1><p>O futebol MPS em um novo nível.</p><a className="cta" href="#/serie/A">Ver classificação</a><a className="cta ghost" href="#/clubes">Conhecer os clubes</a></div></div>}
   <main>{body}</main><footer>AFP, Associação de Futebol Prime. Competições oficiais de futebol MPS no Roblox.</footer></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

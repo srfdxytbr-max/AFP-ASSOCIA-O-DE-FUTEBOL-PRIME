@@ -20,7 +20,7 @@ export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
   entries:['Participantes',[['competition_id','Campeonato','select',comps],['club_id','Clube','select',clubs]]],
   matches:['Partidas',[['competition_id','Campeonato','select',comps],['round','Rodada','number'],['home_id','Mandante','select',clubs],['away_id','Visitante','select',clubs],['kickoff','Data e hora','datetime-local'],['home_goals','Gols mandante','number'],['away_goals','Gols visitante','number'],['pen_home','Pênaltis mandante','number'],['pen_away','Pênaltis visitante','number'],['status','Status','select',['agendada','em andamento','finalizada'].map(s=>[s,s])]]],
   zones:['Zonas',[['competition_id','Campeonato','select',comps],['from_pos','Da posição','number'],['to_pos','Até a posição','number'],['color','Cor','select',['verde','amarelo','vermelho'].map(s=>[s,s])],['label','Legenda']]]}
- const fields=forms[tab]?.[1]??[]
+ const fields=(forms[tab]?.[1]??[]).filter(f=>f[0]!=='champion_id'||edit.id)
  const show=(row:any)=>fields.filter(f=>f[2]!=='file').map(([k,,,o])=>o?o.find(x=>x[0]===row[k])?.[1]:k==='kickoff'&&row[k]?new Date(row[k]).toLocaleString('pt-BR'):row[k]).filter(x=>x!=null&&x!=='').join(' | ')
  const local=(v:string)=>v?new Date(+new Date(v)-new Date(v).getTimezoneOffset()*6e4).toISOString().slice(0,16):''
  async function save(e:FormEvent){

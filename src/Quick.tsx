@@ -1,0 +1,29 @@
+import {useState,FormEvent} from 'react'
+import {db,Data} from './db'
+type P={d:Data;done:(e:any)=>void}
+function Pick({d,value,set}:{d:Data;value:number;set:(v:number)=>void}){
+ return <label>Campeonato<select value={value} onChange={e=>set(+e.target.value)}>{d.competitions.map(c=><option key={c.id} value={c.id}>{c.name} {c.season}</option>)}</select></label>
+}
+export function Placar({d,done}:P){
+ const [sel,set]=useState(0),id=sel||d.competitions[0]?.id
+ const name=(x:number)=>d.clubs.find(c=>c.id===x)?.name
+ const list=d.matches.filter(m=>m.competition_id===id).sort((a,b)=>+(a.status==='finalizada')-+(b.status==='finalizada')||a.round-b.round)
+ async function save(e:FormEvent,m:any){
+  e.preventDefault()
+  const status=((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement).value
+  const row:any={status};new FormData(e.target as HTMLFormElement).forEach((v,k)=>row[k]=v===''?null:+v)
+  done((await db.from('matches').update(row).eq('id',m.id)).error)
+ }
+ if(!id)return <p className="empty">Cadastre um campeonato primeiro.</p>
+ return <><Pick d={d} value={id} set={set}/>{!list.length&&<p className="empty">Nenhuma partida. Crie na aba Partidas.</p>}
+  {list.map(m=><form key={[m.id,m.home_goals,m.away_goals,m.status].join()} className="score" onSubmit={e=>save(e,m)}>
+   <small>{m.slot!=null?'Fase':'Rodada'} {m.round}, {m.status}</small>
+   {(['home','away'] as const).map(s=><label key={s}>{name(m[s+'_id'])}<input name={s+'_goals'} type="number" min="0" required defaultValue={m[s+'_goals']??''}/></label>)}
+   {m.slot!=null&&(['home','away'] as const).map(s=><label key={'p'+s}>Pênaltis {name(m[s+'_id'])} (se empatar)<input name={'pen_'+s} type="number" min="0" defaultValue={m['pen_'+s]??''}/></label>)}
+   <div><button value="finalizada">Encerrar jogo</button> <button value="em andamento">Salvar ao vivo</button></div></form>)}</>
+}
+export function Participantes({d,done}:P){
+ const [sel,set]=useState(0),id=sel||d.competitions[0]?.id
+ if(!id)return <p className="empty">Cadastre um campeonato primeiro.</p>
+ return <><Pick d={d} value={id} set={set}/><p>Marque os clubes que disputam.</p>{d.clubs.map(c=>{const e=d.entries.find(x=>x.competition_id===id&&x.club_id===c.id);return <label key={c.id} className="card check"><input type="checkbox" checked={!!e} onChange={async()=>done((e?await db.from('entries').delete().eq('id',e.id):await db.from('entries').insert({competition_id:id,club_id:c.id})).error)}/>{c.name}</label>})}</>
+}

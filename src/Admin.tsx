@@ -1,9 +1,10 @@
 import {useEffect,useState,FormEvent} from 'react'
 import {db,Data} from './db'
+import {Placar,Participantes} from './Quick'
 type F=[key:string,label:string,type?:string,options?:[any,string][]]
 
 export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
- const [uid,setUid]=useState<string>(),[admins,setAdmins]=useState<any[]>([]),[tab,setTab]=useState('clubs'),[edit,setEdit]=useState<any>({}),[msg,setMsg]=useState(''),[n,setN]=useState(0),[size,setSize]=useState(8)
+ const [uid,setUid]=useState<string>(),[admins,setAdmins]=useState<any[]>([]),[tab,setTab]=useState('placar'),[edit,setEdit]=useState<any>({}),[msg,setMsg]=useState(''),[n,setN]=useState(0),[size,setSize]=useState(8)
  const loadAdmins=()=>db.from('admins').select('*').then(r=>setAdmins(r.data??[]))
  useEffect(()=>{const s=db.auth.onAuthStateChange((_,x)=>{setUid(x?.user.id);setTimeout(loadAdmins)});return()=>s.data.subscription.unsubscribe()},[])
  const done=(e:any)=>{setMsg(e?e.message:'Salvo.');if(!e){setN(x=>x+1);setEdit({});refresh();loadAdmins()}}
@@ -15,7 +16,7 @@ export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
  const clubs:[any,string][]=d.clubs.map(c=>[c.id,c.name]),comps:[any,string][]=d.competitions.map(c=>[c.id,`${c.name} ${c.season}`])
  const forms:Record<string,[string,F[]]>={
   clubs:['Clubes',[['name','Nome oficial'],['acronym','Sigla'],['president','Responsável'],['info','Informações'],['crest','Escudo','file']]],
-  competitions:['Campeonatos',[['name','Nome (ex.: Série A)'],['season','Temporada'],['champion_id','Campeão','select',clubs]]],
+  competitions:['Campeonatos',[['name','Competição','select',['Série A','Série B','Copa do Brasil','AFP Champs'].map(s=>[s,s])],['season','Temporada'],['champion_id','Campeão','select',clubs]]],
   entries:['Participantes',[['competition_id','Campeonato','select',comps],['club_id','Clube','select',clubs]]],
   matches:['Partidas',[['competition_id','Campeonato','select',comps],['round','Rodada','number'],['home_id','Mandante','select',clubs],['away_id','Visitante','select',clubs],['kickoff','Data e hora','datetime-local'],['home_goals','Gols mandante','number'],['away_goals','Gols visitante','number'],['pen_home','Pênaltis mandante','number'],['pen_away','Pênaltis visitante','number'],['status','Status','select',['agendada','em andamento','finalizada'].map(s=>[s,s])]]],
   zones:['Zonas',[['competition_id','Campeonato','select',comps],['from_pos','Da posição','number'],['to_pos','Até a posição','number'],['color','Cor','select',['verde','amarelo','vermelho'].map(s=>[s,s])],['label','Legenda']]]}
@@ -35,8 +36,8 @@ export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
   if(row.status===null)row.status='agendada'
   done((edit.id?await db.from(tab).update(row).eq('id',edit.id):await db.from(tab).insert(row)).error)
  }
- return <><h1>Painel da diretoria</h1><div className="flex flex-wrap gap-2">{[...Object.entries(forms).map(([k,v])=>[k,v[0]]),['mata','Mata-mata'],['admins','Administradores']].map(([k,l])=><button key={k} aria-pressed={tab===k} onClick={()=>{setTab(k);setEdit({});setMsg('')}}>{l}</button>)}<button onClick={()=>db.auth.signOut()}>Sair</button></div><p role="status">{msg}</p>
- {tab==='mata'?<form key={n} onSubmit={async e=>{const f=values(e),ids=f.getAll('club').map(Number);if(new Set(ids).size!==ids.length)return setMsg('Há clube repetido.');done((await db.rpc('criar_mata_mata',{p_name:f.get('name'),p_season:f.get('season'),p_clubs:ids})).error)}}>
+ return <><h1>Painel da diretoria</h1><div className="flex flex-wrap gap-2">{[['placar','Lançar placar'],['clubs','Clubes'],['competitions','Campeonatos'],['entries','Participantes'],['matches','Partidas'],['mata','Mata-mata'],['zones','Zonas'],['admins','Administradores']].map(([k,l])=><button key={k} aria-pressed={tab===k} onClick={()=>{setTab(k);setEdit({});setMsg('')}}>{l}</button>)}<button onClick={()=>db.auth.signOut()}>Sair</button></div><p role="status">{msg}</p>
+ {tab==='placar'?<Placar d={d} done={done}/>:tab==='entries'?<Participantes d={d} done={done}/>:tab==='mata'?<form key={n} onSubmit={async e=>{const f=values(e),ids=f.getAll('club').map(Number);if(new Set(ids).size!==ids.length)return setMsg('Há clube repetido.');done((await db.rpc('criar_mata_mata',{p_name:f.get('name'),p_season:f.get('season'),p_clubs:ids})).error)}}>
   <label>Competição<select name="name"><option>Copa do Brasil</option><option>AFP Champs</option></select></label><label>Temporada<input name="season" required/></label>
   <label>Quantidade de times<select value={size} onChange={e=>setSize(+e.target.value)}>{[2,4,8,16,32].map(x=><option key={x}>{x}</option>)}</select></label>
   {Array.from({length:size},(_,i)=><label key={i}>Jogo {(i>>1)+1}, {i%2?'visitante':'mandante'}<select name="club" required><option value="">Selecione</option>{clubs.map(x=><option key={x[0]} value={x[0]}>{x[1]}</option>)}</select></label>)}

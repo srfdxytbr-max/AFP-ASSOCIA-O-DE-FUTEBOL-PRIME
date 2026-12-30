@@ -56,6 +56,6 @@ function App(){
   <button className="burger" aria-expanded={open} onClick={()=>setOpen(!open)}>Menu</button>
   <div className={open?'menu open':'menu'}>{links.map(([to,l])=><a key={to} href={'#/'+to} aria-current={path===to?'page':undefined}>{l}</a>)}<a className="discord" href="https://discord.gg/CkfmCYFXp4" target="_blank" rel="noreferrer"><img src="/discord.png" alt=""/>Discord</a></div></nav>
   {page===''&&<div className="hero"><img className="emblem" src="/logo.png" alt="Logo da AFP"/><div><h1>Associação de Futebol Prime</h1><p>O futebol MPS em um novo nível.</p><a className="cta" href="#/serie/A">Ver classificação</a><a className="cta ghost" href="#/clubes">Conhecer os clubes</a></div></div>}
-  <main>{body}</main><footer>AFP, Associação de Futebol Prime. Competições oficiais de futebol MPS no Roblox.</footer></>
+  <main key={route}>{body}</main><footer>AFP, Associação de Futebol Prime. Competições oficiais de futebol MPS no Roblox.</footer></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

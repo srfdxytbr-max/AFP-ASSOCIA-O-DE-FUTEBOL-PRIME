@@ -23,7 +23,8 @@ export function Placar({d,done}:P){
    <div><button value="finalizada">Encerrar jogo</button> <button value="em andamento">Salvar ao vivo</button></div></form>)}</>
 }
 export function Participantes({d,done}:P){
- const [sel,set]=useState(0),id=sel||d.competitions[0]?.id
- if(!id)return <p className="empty">Cadastre um campeonato primeiro.</p>
- return <><Pick d={d} value={id} set={set}/><p>Marque os clubes que disputam.</p>{d.clubs.map(c=>{const e=d.entries.find(x=>x.competition_id===id&&x.club_id===c.id);return <label key={c.id} className="card check"><input type="checkbox" checked={!!e} onChange={async()=>done((e?await db.from('entries').delete().eq('id',e.id):await db.from('entries').insert({competition_id:id,club_id:c.id})).error)}/>{c.name}</label>})}</>
+ const leagues=d.competitions.filter(c=>c.name.startsWith('Série'))
+ const [sel,set]=useState(0),id=sel||leagues[0]?.id
+ if(!id)return <p className="empty">Cadastre a Série A ou B primeiro.</p>
+ return <><Pick d={{...d,competitions:leagues}} value={id} set={set}/><p>Marque os clubes que disputam.</p>{d.clubs.map(c=>{const e=d.entries.find(x=>x.competition_id===id&&x.club_id===c.id);return <label key={c.id} className="card check"><input type="checkbox" checked={!!e} onChange={async()=>done((e?await db.from('entries').delete().eq('id',e.id):await db.from('entries').insert({competition_id:id,club_id:c.id})).error)}/>{c.name}</label>})}</>
 }

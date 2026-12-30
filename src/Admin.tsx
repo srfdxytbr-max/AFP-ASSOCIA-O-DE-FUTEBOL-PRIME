@@ -16,7 +16,7 @@ export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
  const clubs:[any,string][]=d.clubs.map(c=>[c.id,c.name]),comps:[any,string][]=d.competitions.map(c=>[c.id,`${c.name} ${c.season}`])
  const forms:Record<string,[string,F[]]>={
   clubs:['Clubes',[['name','Nome oficial'],['acronym','Sigla'],['president','Responsável'],['info','Informações'],['crest','Escudo','file']]],
-  competitions:['Campeonatos',[['name','Competição','select',['Série A','Série B','Copa do Brasil','AFP Champs'].map(s=>[s,s])],['season','Temporada'],['champion_id','Campeão','select',clubs]]],
+  competitions:['Campeonatos',[['name','Competição','select',['Série A','Série B',...(edit.id?['Copa do Brasil','AFP Champs']:[])].map(s=>[s,s])],['season','Temporada'],['champion_id','Campeão','select',clubs]]],
   entries:['Participantes',[['competition_id','Campeonato','select',comps],['club_id','Clube','select',clubs]]],
   matches:['Partidas',[['competition_id','Campeonato','select',comps],['round','Rodada','number'],['home_id','Mandante','select',clubs],['away_id','Visitante','select',clubs],['kickoff','Data e hora','datetime-local'],['home_goals','Gols mandante','number'],['away_goals','Gols visitante','number'],['pen_home','Pênaltis mandante','number'],['pen_away','Pênaltis visitante','number'],['status','Status','select',['agendada','em andamento','finalizada'].map(s=>[s,s])]]],
   zones:['Zonas',[['competition_id','Campeonato','select',comps],['from_pos','Da posição','number'],['to_pos','Até a posição','number'],['color','Cor','select',['verde','amarelo','vermelho'].map(s=>[s,s])],['label','Legenda']]]}

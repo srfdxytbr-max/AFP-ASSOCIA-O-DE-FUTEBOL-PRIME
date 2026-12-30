@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react'
 import {load,Data} from './db'
 import {standings,Match} from './standings'
 import Admin from './Admin'
+import Bracket from './Bracket'
 import './index.css'
 
 const club=(d:Data,id:number)=>d.clubs.find(c=>c.id===id)
@@ -13,23 +14,27 @@ function Games({d,list}:{d:Data;list:Match[]}){
   <div><span><Crest c={h}/>{h?.name}</span><b>{m.status==='agendada'?'x':`${m.home_goals??0} x ${m.away_goals??0}`}</b><span>{a?.name}<Crest c={a}/></span></div></li>})}</ul>:<p className="empty">Nenhuma partida por aqui ainda.</p>
 }
 function Table({d,comp,short}:{d:Data;comp:any;short?:boolean}){
- const rows=standings(d.entries.filter(e=>e.competition_id===comp.id).map(e=>e.club_id),d.matches.filter(m=>m.competition_id===comp.id))
- const zones=d.zones.filter(z=>z.competition_id===comp.id)
- const cols=short?['P','J','SG'] as const:['P','J','V','E','D','GP','GC','SG'] as const
- return <><div className="overflow-x-auto"><table><thead><tr><th>#</th><th>Clube</th>{cols.map(c=><th key={c}>{c}</th>)}</tr></thead><tbody>
+ const ms=d.matches.filter(m=>m.competition_id===comp.id).sort((a,b)=>a.round-b.round)
+ const rows=standings(d.entries.filter(e=>e.competition_id===comp.id).map(e=>e.club_id),ms)
+ const own=d.zones.filter(z=>z.competition_id===comp.id),n=rows.length
+ const up=Math.min(Math.round(n/4),n-1),down=n>=6?Math.round(n/6):0
+ const zones=own.length?own:[...(up?[{id:'a',from_pos:2,to_pos:1+up,color:'verde',label:'Classificação'}]:[]),...(down?[{id:'r',from_pos:n-down+1,to_pos:n,color:'vermelho',label:'Rebaixamento'}]:[])]
+ const cols=short?['J','SG','P'] as const:['J','V','E','D','GP','GC','SG','P'] as const
+ const last=(id:number)=>ms.filter(m=>m.status==='finalizada'&&(m.home_id===id||m.away_id===id)).slice(-5).map(m=>{const x=(m.home_goals!-m.away_goals!)*(m.home_id===id?1:-1);return <i key={m.id} className={x>0?'w':x<0?'l':'e'} title={x>0?'Vitória':x<0?'Derrota':'Empate'}>{x>0?'✓':x<0?'✕':'–'}</i>})
+ return <><div className="overflow-x-auto"><table><thead><tr><th>#</th><th>Clube</th>{cols.map(c=><th key={c}>{c==='P'?'Pts':c}</th>)}{!short&&<th>Últimos 5</th>}</tr></thead><tbody>
   {rows.slice(0,short?5:undefined).map((r,i)=><tr key={r.id}><td className={'zone '+(i===0?'azul':zones.find(z=>i+1>=z.from_pos&&i+1<=z.to_pos)?.color??'cinza')}>{i+1}</td>
-  <td><a href={'#/clube/'+r.id}><Crest c={club(d,r.id)}/>{club(d,r.id)?.name}</a></td>{cols.map(c=><td key={c}>{r[c]}</td>)}</tr>)}
+  <td><a href={'#/clube/'+r.id}><Crest c={club(d,r.id)}/>{club(d,r.id)?.name}</a></td>{cols.map(c=><td key={c} className={c==='P'?'pts':''}>{r[c]}</td>)}{!short&&<td className="form">{last(r.id)}</td>}</tr>)}
  </tbody></table></div>
  {!short&&<p className="legend"><i className="azul"/>Líder {zones.map(z=><span key={z.id}><i className={z.color}/>{z.label} </span>)}<i className="cinza"/>Sem classificação especial</p>}</>
 }
-const links=[['','Início'],['serie/A','Série A'],['serie/B','Série B'],['clubes','Clubes'],['admin','Diretoria']]
+const links=[['','Início'],['serie/A','Série A'],['serie/B','Série B'],['copa/brasil','Copa do Brasil'],['copa/champs','AFP Champs'],['clubes','Clubes'],['admin','Diretoria']]
 const Title=({t,sub}:{t:string;sub?:string})=><header className="title"><h1>{t}</h1>{sub&&<p>{sub}</p>}</header>
 function App(){
  const [d,setD]=useState<Data>(),[err,setErr]=useState(''),[route,setRoute]=useState(location.hash),[open,setOpen]=useState(false)
  const refresh=()=>load().then(x=>{setD(x);setErr('')}).catch(e=>setErr(e.message))
  useEffect(()=>{refresh();onhashchange=()=>{setRoute(location.hash);setOpen(false);scrollTo(0,0)}},[])
  const [,page='',arg]=route.split('/')
- const path=arg&&page==='serie'?page+'/'+arg:page
+ const path=arg&&(page==='serie'||page==='copa')?page+'/'+arg:page
  const current=(n:string)=>d?.competitions.filter(c=>c.name===n).sort((a,b)=>b.season.localeCompare(a.season))[0]
  const by=(a:Match,b:Match)=>(a.kickoff??'9').localeCompare(b.kickoff??'9')
  let body
@@ -38,6 +43,7 @@ function App(){
  else if(page==='admin')body=<Admin d={d} refresh={refresh}/>
  else if(page==='serie'){const c=current('Série '+arg);body=c?<><Title t={c.name} sub={'Temporada '+c.season}/><section className="panel"><Table d={d} comp={c}/></section>
   {[...new Set(d.matches.filter(m=>m.competition_id===c.id).map(m=>m.round))].sort((a,b)=>a-b).map(n=><section key={n}><h2>Rodada {n}</h2><Games d={d} list={d.matches.filter(m=>m.competition_id===c.id&&m.round===n).sort(by)}/></section>)}</>:<Title t={'Série '+arg} sub="Campeonato ainda não cadastrado."/>}
+ else if(page==='copa'){const name=arg==='brasil'?'Copa do Brasil':'AFP Champs',c=current(name);body=<><Title t={name} sub={c?'Temporada '+c.season:'Ainda não cadastrada.'}/>{c&&<Bracket d={d} comp={c} Crest={Crest}/>}</>}
  else if(page==='clubes')body=<><Title t="Clubes filiados"/>{d.clubs.length?<div className="clubs">{d.clubs.map(c=><a key={c.id} href={'#/clube/'+c.id}><Crest c={c}/><b>{c.name}</b><small>{c.acronym}</small></a>)}</div>:<p className="empty">Nenhum clube cadastrado ainda.</p>}</>
  else if(page==='clube'){const c=club(d,+arg);body=c?<><header className="title profile"><Crest c={c}/><div><h1>{c.name}</h1><p>{c.acronym}, responsável: {c.president||'não informado'}</p></div></header>{c.info&&<p>{c.info}</p>}
   <p>{d.entries.filter(e=>e.club_id===c.id).map(e=>{const k=d.competitions.find(x=>x.id===e.competition_id);return <span key={e.id} className="tag">{k.name} {k.season}</span>})}</p><h2>Partidas</h2><Games d={d} list={d.matches.filter(m=>m.home_id===c.id||m.away_id===c.id).sort(by)}/></>:<Title t="Clube não encontrado"/>}

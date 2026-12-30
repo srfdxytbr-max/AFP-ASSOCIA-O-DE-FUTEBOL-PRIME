@@ -1,4 +1,4 @@
-export type Match={id:number;competition_id:number;round:number;home_id:number;away_id:number;kickoff:string|null;home_goals:number|null;away_goals:number|null;status:string}
+export type Match={id:number;competition_id:number;round:number;home_id:number;away_id:number;kickoff:string|null;home_goals:number|null;away_goals:number|null;status:string;slot?:number|null}
 export type Row={id:number;P:number;J:number;V:number;E:number;D:number;GP:number;GC:number;SG:number}
 function tally(ids:number[],ms:Match[]){
  const t=new Map<number,Row>(ids.map(id=>[id,{id,P:0,J:0,V:0,E:0,D:0,GP:0,GC:0,SG:0}]))

@@ -44,3 +44,12 @@ footer{border-top:1px solid var(--line);padding:2rem 4vw;color:#8b97ad;font-size
 .hero::before,.hero::after{display:none}
 .hero .emblem{position:relative;width:min(22rem,60vw);margin-inline:auto}
 .menu .discord{display:flex;align-items:center;gap:.4rem}.discord img{width:1.3rem;height:1.3rem;border-radius:5px}
+
+.menu{flex-wrap:wrap}.menu a{padding:.4rem .7rem}
+td:nth-child(3){font-weight:400} td.pts{font-weight:800}
+.form{white-space:nowrap}.form i{display:inline-block;width:1.1rem;height:1.1rem;margin:0 1px;border-radius:50%;font:700 .7rem/1.1rem sans-serif;font-style:normal}
+.w{background:#1fae5b}.l{background:#e5383b}.e{background:#6b7280}
+.bracket{display:flex;gap:1.5rem;overflow-x:auto;padding-bottom:1rem}.bracket>div{display:flex;flex-direction:column;min-width:14rem;flex:1}
+.bracket h3{color:var(--sky);font-weight:700;text-align:center}.bracket ol{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:1rem}
+.bracket li{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px}
+.bracket li div{display:flex;align-items:center;padding:.5rem .7rem}.bracket li b{margin-left:auto;padding-left:.5rem}.tbd{color:#8b97ad}

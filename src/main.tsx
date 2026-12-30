@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client'
 import {useEffect,useState} from 'react'
-import {load,Data} from './db'
+import {db,load,Data} from './db'
 import {standings,Match} from './standings'
 import Admin from './Admin'
 import Bracket from './Bracket'
@@ -33,6 +33,9 @@ function App(){
  const [d,setD]=useState<Data>(),[err,setErr]=useState(''),[route,setRoute]=useState(location.hash),[open,setOpen]=useState(false)
  const refresh=()=>load().then(x=>{setD(x);setErr('')}).catch(e=>setErr(e.message))
  useEffect(()=>{refresh();onhashchange=()=>{setRoute(location.hash);setOpen(false);scrollTo(0,0)}},[])
+ useEffect(()=>{const t=setInterval(async()=>{const r=await db.from('matches').select('*').order('id');if(!r.error)setD(x=>x&&{...x,matches:r.data})},15000);return()=>clearInterval(t)},[])
+ const live=d?.matches.filter(m=>m.status==='em andamento')??[]
+ const linkOf=(id:number)=>{const n=d?.competitions.find(c=>c.id===id)?.name??'';return n.startsWith('Série')?'#/serie/'+n.slice(-1):'#/copa/'+(n==='AFP Champs'?'champs':'brasil')}
  const [,page='',arg]=route.split('/')
  const path=arg&&(page==='serie'||page==='copa')?page+'/'+arg:page
  const current=(n:string)=>d?.competitions.filter(c=>c.name===n).sort((a,b)=>b.season.localeCompare(a.season))[0]
@@ -54,7 +57,7 @@ function App(){
   {['A','B'].map(n=>{const c=current('Série '+n);return <section key={n} className="panel"><h2><a href={'#/serie/'+n}>Série {n}</a></h2>{c?<Table d={d} comp={c} short/>:<p className="empty">Ainda não cadastrada.</p>}</section>})}</div></>}
  return <><nav><a className="brand" href="#/"><img src="/logo.png" alt=""/>Associação de Futebol Prime</a>
   <button className="burger" aria-expanded={open} onClick={()=>setOpen(!open)}>Menu</button>
-  <div className={open?'menu open':'menu'}>{links.map(([to,l])=><a key={to} href={'#/'+to} aria-current={path===to?'page':undefined}>{l}</a>)}<a className="discord" href="https://discord.gg/CkfmCYFXp4" target="_blank" rel="noreferrer"><img src="/discord.png" alt=""/>Discord</a></div></nav>
+  <div className={open?'menu open':'menu'}>{links.map(([to,l])=><a key={to} href={'#/'+to} aria-current={path===to?'page':undefined}>{l}</a>)}<a className="discord" href="https://discord.gg/CkfmCYFXp4" target="_blank" rel="noreferrer"><img src="/discord.png" alt=""/>Discord</a></div>{live.length>0&&<div className="live" aria-live="polite"><strong>Ao vivo</strong>{live.map(m=><a key={m.id} href={linkOf(m.competition_id)}><Crest c={club(d!,m.home_id)}/>{club(d!,m.home_id)?.acronym}<b>{m.home_goals??0} x {m.away_goals??0}</b>{club(d!,m.away_id)?.acronym} <Crest c={club(d!,m.away_id)}/></a>)}</div>}</nav>
   {page===''&&<div className="hero"><img className="emblem" src="/logo.png" alt="Logo da AFP"/><div><h1>Associação de Futebol Prime</h1><p>O futebol MPS em um novo nível.</p><a className="cta" href="#/serie/A">Ver classificação</a><a className="cta ghost" href="#/clubes">Conhecer os clubes</a></div></div>}
   <main key={route}>{body}</main><footer>AFP, Associação de Futebol Prime. Competições oficiais de futebol MPS no Roblox.</footer></>
 }

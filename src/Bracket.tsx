@@ -10,9 +10,9 @@ export default function Bracket({d,comp}:{d:Data;comp:any;Crest?:unknown}){
  const ball=(id?:number,cls='')=>{const c=d.clubs.find(c=>c.id===id);return <span className={'ball '+cls} title={c?.name}>{c&&(c.crest_url?<img src={c.crest_url} alt={c.name}/>:c.acronym)}</span>}
  const node=(r:number,s:number):any=>{const m=get(r,s);return <div className="node">
   <div className="kids">{r===1
-   ?<div className="pair">{ball(m?.home_id)}<em>{score(m)||'x'}</em>{ball(m?.away_id)}</div>
+   ?[m?.home_id,m?.away_id].map((id,k)=><div key={k} className="br">{ball(id)}</div>)
    :[0,1].map(i=><div key={i} className="br">{node(r-1,2*s+i)}</div>)}</div>
-  <div className="win">{ball(winner(m))}{r>1&&<em>{score(m)}</em>}</div></div>}
+  <div className="win">{ball(winner(m))}<em>{score(m)}</em></div></div>}
  const final=get(rounds,0),champ=d.clubs.find(c=>c.id===comp.champion_id)
  if(rounds===1){
   const team=(id?:number)=>{const c=d.clubs.find(c=>c.id===id);return <a className={'finalista'+(comp.champion_id===id?' venceu':'')} href={'#/clube/'+id}>{ball(id,'big')}<b>{c?.name}</b></a>}

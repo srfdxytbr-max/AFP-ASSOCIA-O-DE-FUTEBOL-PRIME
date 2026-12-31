@@ -14,13 +14,16 @@ export function Placar({d,done}:P){
   const row:any={status};new FormData(e.target as HTMLFormElement).forEach((v,k)=>row[k]=v===''?null:+v)
   done((await db.from('matches').update(row).eq('id',m.id)).error)
  }
- if(!id)return <p className="empty">Cadastre um campeonato primeiro.</p>
- return <><Pick d={d} value={id} set={set}/>{!list.length&&<p className="empty">Nenhuma partida. Crie na aba Partidas.</p>}
-  {list.map(m=><form key={[m.id,m.home_goals,m.away_goals,m.status].join()} className="score" onSubmit={e=>save(e,m)}>
+ const game=(m:any)=><form key={[m.id,m.home_goals,m.away_goals,m.status].join()} className="score" onSubmit={e=>save(e,m)}>
    <small>{m.slot!=null?'Fase':'Rodada'} {m.round}, {m.status}</small>
    {(['home','away'] as const).map(s=><label key={s}>{name(m[s+'_id'])}<input name={s+'_goals'} type="number" min="0" required defaultValue={m[s+'_goals']??''}/></label>)}
    {m.slot!=null&&(['home','away'] as const).map(s=><label key={'p'+s}>Pênaltis {name(m[s+'_id'])} (se empatar)<input name={'pen_'+s} type="number" min="0" defaultValue={m['pen_'+s]??''}/></label>)}
-   <div><button value="finalizada">Encerrar jogo</button> <button value="em andamento">Salvar ao vivo</button></div></form>)}</>
+   <div><button value="finalizada">Encerrar jogo</button> <button value="em andamento">Salvar ao vivo</button></div></form>
+ if(!id)return <p className="empty">Cadastre um campeonato primeiro.</p>
+ return <><Pick d={d} value={id} set={set}/>{!list.length&&<p className="empty">Nenhuma partida. Crie na aba Partidas.</p>}
+  {!!list.length&&list.every(m=>m.status==='finalizada')&&<p className="empty">Todos os jogos foram encerrados.</p>}
+  {list.filter(m=>m.status!=='finalizada').map(game)}
+  {list.some(m=>m.status==='finalizada')&&<details><summary>Jogos encerrados (corrigir placar)</summary>{list.filter(m=>m.status==='finalizada').map(game)}</details>}</>
 }
 export function Participantes({d,done}:P){
  const leagues=d.competitions.filter(c=>c.name.startsWith('Série'))

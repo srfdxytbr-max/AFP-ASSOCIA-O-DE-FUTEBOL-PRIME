@@ -53,3 +53,20 @@ export function Amistoso({d,done}:P){
  return <form onSubmit={add}>{[['home','Mandante'],['away','Visitante']].map(([k,l])=><label key={k}>{l}<select name={k} required><option value="">Selecione</option>{d.clubs.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>)}
   <label>Data e hora (opcional)<input name="kickoff" type="datetime-local"/></label><button>Criar amistoso</button><p>Depois, lance o placar em Lançar placar, campeonato Amistosos.</p></form>
 }
+export function Historico({d,done}:P){
+ const [sel,set]=useState<number[]>([])
+ const name=(id:number)=>d.clubs.find(c=>c.id===id)?.name
+ const list=[...d.matches].sort((a,b)=>(b.kickoff??'').localeCompare(a.kickoff??'')||b.id-a.id)
+ const all=list.length>0&&sel.length===list.length
+ async function remove(){
+  if(!confirm(`Excluir ${sel.length} partida(s) e os gols delas? Não dá para desfazer.`))return
+  const {error}=await db.from('matches').delete().in('id',sel)
+  if(!error)set([])
+  done(error)
+ }
+ if(!list.length)return <p className="empty">Nenhuma partida no histórico.</p>
+ return <><label className="card check"><input type="checkbox" checked={all} onChange={()=>set(all?[]:list.map(m=>m.id))}/>Selecionar todas</label>
+  <button disabled={!sel.length} onClick={remove}>Excluir selecionadas ({sel.length})</button>
+  {list.map(m=>{const c=d.competitions.find(x=>x.id===m.competition_id);return <label key={m.id} className="card check"><input type="checkbox" checked={sel.includes(m.id)} onChange={()=>set(s=>s.includes(m.id)?s.filter(x=>x!==m.id):[...s,m.id])}/>
+   <span>{name(m.home_id)} {m.status==='agendada'?'x':`${m.home_goals??0} x ${m.away_goals??0}`} {name(m.away_id)}<br/><small>{c?.name} {c?.season}, {m.status}{m.kickoff&&', '+new Date(m.kickoff).toLocaleString('pt-BR')}</small></span></label>})}</>
+}

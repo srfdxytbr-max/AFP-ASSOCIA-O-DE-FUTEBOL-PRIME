@@ -102,3 +102,5 @@ summary{cursor:pointer;color:var(--sky);padding:.6rem 0} details .score{margin-t
 .jogador{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem}
 .jogador img,.jogador>span{width:6rem;height:6rem;border-radius:50%;object-fit:cover;background:var(--line);display:grid;place-items:center;font-weight:800;font-size:1.5rem}
 .gols label{display:block}.gols input[type=checkbox]{width:1.3rem;height:1.3rem}
+
+button:disabled{opacity:.4;cursor:default}

@@ -47,5 +47,8 @@ export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
  :<><form key={tab+edit.id+'-'+n} onSubmit={save}>{fields.map(([k,l,type,o])=><label key={k}>{l}{o?<select name={k} defaultValue={edit[k]??''}><option value="">Selecione</option>{o.map(x=><option key={x[0]} value={x[0]}>{x[1]}</option>)}</select>
    :<input name={k} type={type??'text'} min={type==='number'?0:undefined} accept={type==='file'?'image/*':undefined} defaultValue={type==='file'?undefined:k==='kickoff'?local(edit[k]):edit[k]??''}/>}</label>)}
    <button>{edit.id?'Salvar alterações':'Adicionar'}</button>{edit.id&&<button type="button" onClick={()=>setEdit({})}>Cancelar</button>}<p role="status">{msg}</p></form>
-  {d[tab as keyof Data].map(row=><p key={row.id} className="card">{show(row)}<button onClick={()=>setEdit(row)}>Editar</button><button onClick={async()=>confirm('Excluir este item?')&&done((await db.from(tab).delete().eq('id',row.id)).error)}>Excluir</button></p>)}</>}</>
+  {d[tab as keyof Data].map(row=><p key={row.id} className="card">{show(row)}<button onClick={()=>setEdit(row)}>Editar</button><button onClick={async()=>{const comp=tab==='competitions'
+   if(!confirm(comp?'Excluir o campeonato e TODOS os jogos dele?':'Excluir este item?'))return
+   if(comp){const r=await db.from('matches').delete().eq('competition_id',row.id);if(r.error)return done(r.error)}
+   done((await db.from(tab).delete().eq('id',row.id)).error)}}>Excluir</button></p>)}</>}</>
 }

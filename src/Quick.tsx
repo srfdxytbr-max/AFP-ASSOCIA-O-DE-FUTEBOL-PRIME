@@ -37,3 +37,19 @@ export function Participantes({d,done}:P){
  if(!id)return <p className="empty">Cadastre a Série A ou B primeiro.</p>
  return <><Pick d={{...d,competitions:leagues}} value={id} set={set}/><p>Marque os clubes que disputam.</p>{d.clubs.map(c=>{const e=d.entries.find(x=>x.competition_id===id&&x.club_id===c.id);return <label key={c.id} className="card check"><input type="checkbox" checked={!!e} onChange={async()=>done((e?await db.from('entries').delete().eq('id',e.id):await db.from('entries').insert({competition_id:id,club_id:c.id})).error)}/>{c.name}</label>})}</>
 }
+export function Amistoso({d,done}:P){
+ async function add(e:FormEvent){
+  e.preventDefault()
+  const el=e.target as HTMLFormElement,f=new FormData(el),home=+f.get('home')!,away=+f.get('away')!,date=f.get('kickoff') as string
+  if(home===away)return done({message:'Escolha dois clubes diferentes.'})
+  let id=d.competitions.find(c=>c.name==='Amistosos')?.id
+  if(!id){const r=await db.from('competitions').insert({name:'Amistosos',season:'1'}).select().single();if(r.error)return done(r.error);id=r.data.id}
+  const en=await db.from('entries').upsert([home,away].map(club_id=>({competition_id:id,club_id})),{onConflict:'competition_id,club_id',ignoreDuplicates:true})
+  if(en.error)return done(en.error)
+  const {error}=await db.from('matches').insert({competition_id:id,round:1,home_id:home,away_id:away,kickoff:date?new Date(date).toISOString():null})
+  if(!error)el.reset()
+  done(error)
+ }
+ return <form onSubmit={add}>{[['home','Mandante'],['away','Visitante']].map(([k,l])=><label key={k}>{l}<select name={k} required><option value="">Selecione</option>{d.clubs.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>)}
+  <label>Data e hora (opcional)<input name="kickoff" type="datetime-local"/></label><button>Criar amistoso</button><p>Depois, lance o placar em Lançar placar, campeonato Amistosos.</p></form>
+}

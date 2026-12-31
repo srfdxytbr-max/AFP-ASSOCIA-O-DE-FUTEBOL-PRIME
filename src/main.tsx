@@ -11,7 +11,7 @@ const club=(d:Data,id:number)=>d.clubs.find(c=>c.id===id)
 function Crest({c}:{c:any}){return c?.crest_url?<img src={c.crest_url} alt="" className="crest"/>:<span className="crest">{c?.acronym}</span>}
 function Games({d,list}:{d:Data;list:Match[]}){
  return list.length?<ul>{list.map(m=>{const h=club(d,m.home_id),a=club(d,m.away_id);return <li key={m.id} className="game">
-  <small>Rodada {m.round}, {m.kickoff?new Date(m.kickoff).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'sem data'} ({m.status})</small>
+  <small>{d.competitions.find(c=>c.id===m.competition_id)?.name==='Amistosos'?'Amistoso':'Rodada '+m.round}, {m.kickoff?new Date(m.kickoff).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'sem data'} ({m.status})</small>
   <div><span><Crest c={h}/>{h?.name}</span><b>{m.status==='agendada'?'x':`${m.home_goals??0} x ${m.away_goals??0}`}</b><span>{a?.name}<Crest c={a}/></span></div>
   <div className="marcadores">{(['home','away'] as const).map(s=><p key={s}>{scorers(d,m,s).map(g=><small key={g.id}>{g.text}</small>)}</p>)}</div></li>})}</ul>:<p className="empty">Nenhuma partida por aqui ainda.</p>
 }
@@ -37,7 +37,7 @@ function App(){
  useEffect(()=>{refresh();onhashchange=()=>{setRoute(location.hash);setOpen(false);scrollTo(0,0)}},[])
  useEffect(()=>{const t=setInterval(async()=>{const [r,g]=await Promise.all(['matches','goals'].map(t=>db.from(t).select('*').order('id')));if(!r.error)setD(x=>x&&{...x,matches:r.data,goals:g.data??x.goals})},15000);return()=>clearInterval(t)},[])
  const live=d?.matches.filter(m=>m.status==='em andamento')??[]
- const linkOf=(id:number)=>{const n=d?.competitions.find(c=>c.id===id)?.name??'';return n.startsWith('Série')?'#/serie/'+n.slice(-1):'#/copa/'+(n==='AFP Champs'?'champs':'brasil')}
+ const linkOf=(id:number)=>{const n=d?.competitions.find(c=>c.id===id)?.name??'';return n==='Amistosos'?'#/':n.startsWith('Série')?'#/serie/'+n.slice(-1):'#/copa/'+(n==='AFP Champs'?'champs':'brasil')}
  const [,page='',arg]=route.split('/')
  const path=arg&&(page==='serie'||page==='copa')?page+'/'+arg:page
  const current=(n:string)=>d?.competitions.filter(c=>c.name===n).sort((a,b)=>b.season.localeCompare(a.season))[0]

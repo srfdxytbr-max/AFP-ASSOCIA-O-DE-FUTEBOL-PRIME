@@ -94,3 +94,5 @@ tbody tr,.game{animation:rise .4s ease both} tbody tr:nth-child(2n),.game:nth-ch
 .campeao{text-align:center;color:#ffd24a;font-weight:700}
 @media(max-width:640px){.duelo .ball.big{width:4.5rem;height:4.5rem}.duelo strong{font-size:1.8rem;padding:.2rem .6rem}.finalista{font-size:1.1rem}}
 summary{cursor:pointer;color:var(--sky);padding:.6rem 0} details .score{margin-top:.6rem}
+
+.score input.quando{width:14rem;font-size:1rem;color-scheme:dark}

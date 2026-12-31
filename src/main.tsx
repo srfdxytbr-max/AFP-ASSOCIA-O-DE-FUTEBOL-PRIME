@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react'
 import {db,load,Data} from './db'
 import {standings,Match} from './standings'
 import Admin from './Admin'
+import {scorers,Squad} from './Goals'
 import Bracket from './Bracket'
 import './index.css'
 
@@ -11,7 +12,8 @@ function Crest({c}:{c:any}){return c?.crest_url?<img src={c.crest_url} alt="" cl
 function Games({d,list}:{d:Data;list:Match[]}){
  return list.length?<ul>{list.map(m=>{const h=club(d,m.home_id),a=club(d,m.away_id);return <li key={m.id} className="game">
   <small>Rodada {m.round}, {m.kickoff?new Date(m.kickoff).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'sem data'} ({m.status})</small>
-  <div><span><Crest c={h}/>{h?.name}</span><b>{m.status==='agendada'?'x':`${m.home_goals??0} x ${m.away_goals??0}`}</b><span>{a?.name}<Crest c={a}/></span></div></li>})}</ul>:<p className="empty">Nenhuma partida por aqui ainda.</p>
+  <div><span><Crest c={h}/>{h?.name}</span><b>{m.status==='agendada'?'x':`${m.home_goals??0} x ${m.away_goals??0}`}</b><span>{a?.name}<Crest c={a}/></span></div>
+  <div className="marcadores">{(['home','away'] as const).map(s=><p key={s}>{scorers(d,m,s).map(g=><small key={g.id}>{g.text}</small>)}</p>)}</div></li>})}</ul>:<p className="empty">Nenhuma partida por aqui ainda.</p>
 }
 function Table({d,comp,short}:{d:Data;comp:any;short?:boolean}){
  const ms=d.matches.filter(m=>m.competition_id===comp.id).sort((a,b)=>a.round-b.round)
@@ -33,7 +35,7 @@ function App(){
  const [d,setD]=useState<Data>(),[err,setErr]=useState(''),[route,setRoute]=useState(location.hash),[open,setOpen]=useState(false)
  const refresh=()=>load().then(x=>{setD(x);setErr('')}).catch(e=>setErr(e.message))
  useEffect(()=>{refresh();onhashchange=()=>{setRoute(location.hash);setOpen(false);scrollTo(0,0)}},[])
- useEffect(()=>{const t=setInterval(async()=>{const r=await db.from('matches').select('*').order('id');if(!r.error)setD(x=>x&&{...x,matches:r.data})},15000);return()=>clearInterval(t)},[])
+ useEffect(()=>{const t=setInterval(async()=>{const [r,g]=await Promise.all(['matches','goals'].map(t=>db.from(t).select('*').order('id')));if(!r.error)setD(x=>x&&{...x,matches:r.data,goals:g.data??x.goals})},15000);return()=>clearInterval(t)},[])
  const live=d?.matches.filter(m=>m.status==='em andamento')??[]
  const linkOf=(id:number)=>{const n=d?.competitions.find(c=>c.id===id)?.name??'';return n.startsWith('Série')?'#/serie/'+n.slice(-1):'#/copa/'+(n==='AFP Champs'?'champs':'brasil')}
  const [,page='',arg]=route.split('/')
@@ -49,7 +51,7 @@ function App(){
  else if(page==='copa'){const name=arg==='brasil'?'Copa do Brasil':'AFP Champs',c=current(name);body=<><Title t={name} sub={c?'Temporada '+c.season:'Ainda não cadastrada.'}/>{c&&<Bracket d={d} comp={c} Crest={Crest}/>}</>}
  else if(page==='clubes')body=<><Title t="Clubes filiados"/>{d.clubs.length?<div className="clubs">{d.clubs.map(c=><a key={c.id} href={'#/clube/'+c.id}><Crest c={c}/><b>{c.name}</b><small>{c.acronym}</small></a>)}</div>:<p className="empty">Nenhum clube cadastrado ainda.</p>}</>
  else if(page==='clube'){const c=club(d,+arg);body=c?<><header className="title profile"><Crest c={c}/><div><h1>{c.name}</h1><p>{c.acronym}, responsável: {c.president||'não informado'}</p></div></header>{c.info&&<p>{c.info}</p>}
-  <p>{d.entries.filter(e=>e.club_id===c.id).map(e=>{const k=d.competitions.find(x=>x.id===e.competition_id);return <span key={e.id} className="tag">{k.name} {k.season}</span>})}</p><h2>Partidas</h2><Games d={d} list={d.matches.filter(m=>m.home_id===c.id||m.away_id===c.id).sort(by)}/></>:<Title t="Clube não encontrado"/>}
+  <p>{d.entries.filter(e=>e.club_id===c.id).map(e=>{const k=d.competitions.find(x=>x.id===e.competition_id);return <span key={e.id} className="tag">{k.name} {k.season}</span>})}</p><Squad d={d} club={c.id}/><h2>Partidas</h2><Games d={d} list={d.matches.filter(m=>m.home_id===c.id||m.away_id===c.id).sort(by)}/></>:<Title t="Clube não encontrado"/>}
  else{const champ=d.competitions.filter(c=>c.champion_id).sort((a,b)=>a.season.localeCompare(b.season)).pop()
   body=<>{champ&&<a className="champion" href={'#/clube/'+champ.champion_id}><Crest c={club(d,champ.champion_id)}/><span><small>Campeão vigente, {champ.name} {champ.season}</small><b>{club(d,champ.champion_id)?.name}</b></span></a>}
   <div className="cols"><section><h2>Próximas partidas</h2><Games d={d} list={d.matches.filter(m=>m.status!=='finalizada').sort(by).slice(0,4)}/></section>

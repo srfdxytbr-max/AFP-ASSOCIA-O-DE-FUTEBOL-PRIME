@@ -31,7 +31,11 @@ function Table({d,comp,short}:{d:Data;comp:any;short?:boolean}){
  </tbody></table></div>
  {!short&&<p className="legend"><i className="azul"/>Líder {zones.map(z=><span key={z.id}><i className={z.color}/>{z.label} </span>)}<i className="cinza"/>Sem classificação especial</p>}</>
 }
-const links=[['','Início'],['serie/A','Série A'],['serie/B','Série B'],['copa/brasil','Copa do Brasil'],['copa/champs','AFP Champs'],['clubes','Clubes'],['estatisticas','Estatísticas'],['trofeus','Troféus'],['tecnico','Técnico'],['admin','Diretoria']]
+const menu:[string,string|[string,string][]][]=[['Início',''],
+ ['Competições',[['serie/A','Série A'],['serie/B','Série B'],['copa/brasil','Copa do Brasil'],['copa/champs','AFP Champs']]],
+ ['Clubes','clubes'],
+ ['Números',[['estatisticas','Estatísticas'],['trofeus','Troféus']]],
+ ['Entrar',[['tecnico','Técnico'],['admin','Diretoria']]]]
 const Title=({t,sub}:{t:string;sub?:string})=><header className="title"><h1>{t}</h1>{sub&&<p>{sub}</p>}</header>
 function App(){
  const [d,setD]=useState<Data>(),[err,setErr]=useState(''),[route,setRoute]=useState(location.hash),[open,setOpen]=useState(false)
@@ -64,7 +68,9 @@ function App(){
   {['A','B'].map(n=>{const c=current('Série '+n);return <section key={n} className="panel"><h2><a href={'#/serie/'+n}>Série {n}</a></h2>{c?<Table d={d} comp={c} short/>:<p className="empty">Ainda não cadastrada.</p>}</section>})}</div></>}
  return <><nav><a className="brand" href="#/"><img src="/logo.png" alt=""/>Associação de Futebol Prime</a>
   <button className="burger" aria-expanded={open} onClick={()=>setOpen(!open)}>Menu</button>
-  <div className={open?'menu open':'menu'}>{links.map(([to,l])=><a key={to} href={'#/'+to} aria-current={path===to?'page':undefined}>{l}</a>)}<a className="discord" href="https://discord.gg/CkfmCYFXp4" target="_blank" rel="noreferrer"><img src="/discord.png" alt=""/>Discord</a></div>{live.length>0&&<div className="live" aria-live="polite"><strong>Ao vivo</strong>{live.map(m=><a key={m.id} href={linkOf(m.competition_id)}><Crest c={club(d!,m.home_id)}/>{club(d!,m.home_id)?.acronym}<b>{m.home_goals??0} x {m.away_goals??0}</b>{club(d!,m.away_id)?.acronym} <Crest c={club(d!,m.away_id)}/></a>)}</div>}</nav>
+  <div className={open?'menu open':'menu'}>{menu.map(([label,to])=>typeof to==='string'
+   ?<a key={label} href={'#/'+to} aria-current={path===to?'page':undefined}>{label}</a>
+   :<details key={label+route} className="drop" name="menu"><summary aria-current={to.some(x=>x[0]===path)?'page':undefined}>{label}</summary><div>{to.map(([t,l])=><a key={t} href={'#/'+t} aria-current={path===t?'page':undefined}>{l}</a>)}</div></details>)}<a className="discord" href="https://discord.gg/CkfmCYFXp4" target="_blank" rel="noreferrer"><img src="/discord.png" alt=""/>Discord</a></div>{live.length>0&&<div className="live" aria-live="polite"><strong>Ao vivo</strong>{live.map(m=><a key={m.id} href={linkOf(m.competition_id)}><Crest c={club(d!,m.home_id)}/>{club(d!,m.home_id)?.acronym}<b>{m.home_goals??0} x {m.away_goals??0}</b>{club(d!,m.away_id)?.acronym} <Crest c={club(d!,m.away_id)}/></a>)}</div>}</nav>
   {page===''&&<div className="hero"><img className="emblem" src="/logo.png" alt="Logo da AFP"/><div><h1>Associação de Futebol Prime</h1><p>O futebol MPS em um novo nível.</p><a className="cta" href="#/serie/A">Ver classificação</a><a className="cta ghost" href="#/clubes">Conhecer os clubes</a></div></div>}
   <main key={route}>{body}</main><footer>AFP, Associação de Futebol Prime. Competições oficiais de futebol MPS no Roblox.</footer></>
 }

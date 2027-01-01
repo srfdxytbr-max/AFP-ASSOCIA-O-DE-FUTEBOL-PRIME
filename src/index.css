@@ -110,3 +110,9 @@ textarea{width:100%;background:#000;border:1px solid #34466b;border-radius:8px;p
 
 .rank{display:flex;align-items:center;gap:.7rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.rank img{width:2.2rem;height:2.2rem;border-radius:50%;object-fit:cover}.rank small{display:block;color:var(--sky)}.rank strong{margin-left:auto;font-size:1.4rem}
 .trofeu{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #ffd24a66;border-radius:12px;padding:1rem;background:var(--panel)}.trofeu span{font-size:3rem}
+
+.drop{position:relative}.menu summary{list-style:none;color:#fff;padding:.4rem .7rem;border-radius:99px;font-weight:600}
+.menu summary::after{content:" ▾"}.menu summary:hover{background:var(--line)}.menu summary[aria-current]{background:var(--blue)}
+.drop>div{position:absolute;top:calc(100% + .5rem);left:0;z-index:20;display:flex;flex-direction:column;gap:.2rem;min-width:12rem;padding:.4rem;background:#000;border:1px solid var(--line);border-radius:12px}
+.menu .drop>div a{border-radius:8px}
+@media(max-width:640px){.drop>div{position:static;margin-top:.3rem}}

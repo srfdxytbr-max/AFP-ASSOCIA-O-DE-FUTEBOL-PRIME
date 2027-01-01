@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react'
 import {db,load,Data} from './db'
 import {standings,Match} from './standings'
 import Admin from './Admin'
+import {Stats,Trophies} from './Extras'
 import {CoachArea,Posts} from './Coach'
 import {scorers,Squad} from './Goals'
 import Bracket from './Bracket'
@@ -14,7 +15,7 @@ function Games({d,list}:{d:Data;list:Match[]}){
  return list.length?<ul>{list.map(m=>{const h=club(d,m.home_id),a=club(d,m.away_id);return <li key={m.id} className="game">
   <small>{d.competitions.find(c=>c.id===m.competition_id)?.name==='Amistosos'?'Amistoso':'Rodada '+m.round}, {m.kickoff?new Date(m.kickoff).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'sem data'} ({m.status})</small>
   <div><span><Crest c={h}/>{h?.name}</span><b>{m.status==='agendada'?'x':`${m.home_goals??0} x ${m.away_goals??0}`}</b><span>{a?.name}<Crest c={a}/></span></div>
-  <div className="marcadores">{(['home','away'] as const).map(s=><p key={s}>{scorers(d,m,s).map(g=><small key={g.id}>{g.text}</small>)}</p>)}</div></li>})}</ul>:<p className="empty">Nenhuma partida por aqui ainda.</p>
+  {m.motm_id&&<small>⭐ Craque: {d.players.find(p=>p.id===m.motm_id)?.name}</small>}<div className="marcadores">{(['home','away'] as const).map(s=><p key={s}>{scorers(d,m,s).map(g=><small key={g.id}>{g.text}</small>)}</p>)}</div></li>})}</ul>:<p className="empty">Nenhuma partida por aqui ainda.</p>
 }
 function Table({d,comp,short}:{d:Data;comp:any;short?:boolean}){
  const ms=d.matches.filter(m=>m.competition_id===comp.id).sort((a,b)=>a.round-b.round)
@@ -30,7 +31,7 @@ function Table({d,comp,short}:{d:Data;comp:any;short?:boolean}){
  </tbody></table></div>
  {!short&&<p className="legend"><i className="azul"/>Líder {zones.map(z=><span key={z.id}><i className={z.color}/>{z.label} </span>)}<i className="cinza"/>Sem classificação especial</p>}</>
 }
-const links=[['','Início'],['serie/A','Série A'],['serie/B','Série B'],['copa/brasil','Copa do Brasil'],['copa/champs','AFP Champs'],['clubes','Clubes'],['tecnico','Técnico'],['admin','Diretoria']]
+const links=[['','Início'],['serie/A','Série A'],['serie/B','Série B'],['copa/brasil','Copa do Brasil'],['copa/champs','AFP Champs'],['clubes','Clubes'],['estatisticas','Estatísticas'],['trofeus','Troféus'],['tecnico','Técnico'],['admin','Diretoria']]
 const Title=({t,sub}:{t:string;sub?:string})=><header className="title"><h1>{t}</h1>{sub&&<p>{sub}</p>}</header>
 function App(){
  const [d,setD]=useState<Data>(),[err,setErr]=useState(''),[route,setRoute]=useState(location.hash),[open,setOpen]=useState(false)
@@ -46,6 +47,8 @@ function App(){
  let body
  if(err)body=<p className="card" role="alert">Não foi possível carregar: {err}. <button onClick={refresh}>Tentar de novo</button></p>
  else if(!d)body=<p className="empty">Carregando…</p>
+ else if(page==='estatisticas')body=<Stats d={d}/>
+ else if(page==='trofeus')body=<Trophies d={d}/>
  else if(page==='tecnico')body=<CoachArea d={d} refresh={refresh}/>
  else if(page==='admin')body=<Admin d={d} refresh={refresh}/>
  else if(page==='serie'){const c=current('Série '+arg);body=c?<><Title t={c.name} sub={'Temporada '+c.season}/><section className="panel"><Table d={d} comp={c}/></section>
@@ -53,7 +56,7 @@ function App(){
  else if(page==='copa'){const name=arg==='brasil'?'Copa do Brasil':'AFP Champs',c=current(name);body=<><Title t={name} sub={c?'Temporada '+c.season:'Ainda não cadastrada.'}/>{c&&<Bracket d={d} comp={c} Crest={Crest}/>}</>}
  else if(page==='clubes')body=<><Title t="Clubes filiados"/>{d.clubs.length?<div className="clubs">{d.clubs.map(c=><a key={c.id} href={'#/clube/'+c.id}><Crest c={c}/><b>{c.name}</b><small>{c.acronym}</small></a>)}</div>:<p className="empty">Nenhum clube cadastrado ainda.</p>}</>
  else if(page==='clube'){const c=club(d,+arg);body=c?<><header className="title profile"><Crest c={c}/><div><h1>{c.name}</h1><p>{c.acronym}, responsável: {c.president||'não informado'}</p></div></header>{c.info&&<p>{c.info}</p>}
-  <p>{d.entries.filter(e=>e.club_id===c.id).map(e=>{const k=d.competitions.find(x=>x.id===e.competition_id);return <span key={e.id} className="tag">{k.name} {k.season}</span>})}</p><h2>Anúncios</h2><Posts d={d} club={c.id}/><Squad d={d} club={c.id}/><h2>Partidas</h2><Games d={d} list={d.matches.filter(m=>m.home_id===c.id||m.away_id===c.id).sort(by)}/></>:<Title t="Clube não encontrado"/>}
+  <p>{d.entries.filter(e=>e.club_id===c.id).map(e=>{const k=d.competitions.find(x=>x.id===e.competition_id);return <span key={e.id} className="tag">{k.name} {k.season}</span>})}</p><h2>Anúncios</h2><Posts d={d} club={c.id}/><Squad d={d} club={c.id}/><Trophies d={d} only={c.id}/><h2>Partidas</h2><Games d={d} list={d.matches.filter(m=>m.home_id===c.id||m.away_id===c.id).sort(by)}/></>:<Title t="Clube não encontrado"/>}
  else{const champ=d.competitions.filter(c=>c.champion_id).sort((a,b)=>a.season.localeCompare(b.season)).pop()
   body=<>{champ&&<a className="champion" href={'#/clube/'+champ.champion_id}><Crest c={club(d,champ.champion_id)}/><span><small>Campeão vigente, {champ.name} {champ.season}</small><b>{club(d,champ.champion_id)?.name}</b></span></a>}
   <div className="cols"><section><h2>Próximas partidas</h2><Games d={d} list={d.matches.filter(m=>m.status!=='finalizada').sort(by).slice(0,4)}/></section>

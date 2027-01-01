@@ -1,6 +1,7 @@
 import {useState,FormEvent} from 'react'
 import {db,Data} from './db'
 import {GoalEditor} from './Goals'
+import {MatchExtras} from './Extras'
 type P={d:Data;done:(e:any)=>void}
 const local=(v?:string|null)=>v?new Date(+new Date(v)-new Date(v).getTimezoneOffset()*6e4).toISOString().slice(0,16):''
 function Pick({d,value,set}:{d:Data;value:number;set:(v:number)=>void}){
@@ -24,7 +25,7 @@ export function Placar({d,done}:P){
    {(['home','away'] as const).map(s=><label key={s}>{name(m[s+'_id'])}<input name={s+'_goals'} type="number" min="0" required defaultValue={m[s+'_goals']??''}/></label>)}
    {m.slot!=null&&(['home','away'] as const).map(s=><label key={'p'+s}>Pênaltis {name(m[s+'_id'])} (se empatar)<input name={'pen_'+s} type="number" min="0" defaultValue={m['pen_'+s]??''}/></label>)}
    {m.status==='agendada'&&<><label>Data e hora<input className="quando" name="kickoff" type="datetime-local" defaultValue={local(m.kickoff)}/></label><div><button value="agendar" formNoValidate>Agendar</button></div></>}
-   <div><button value="finalizada">Encerrar jogo</button> <button value="em andamento">Salvar ao vivo</button></div></form><GoalEditor d={d} m={m} done={done}/></div>
+   <div><button value="finalizada">Encerrar jogo</button> <button value="em andamento">Salvar ao vivo</button></div></form><GoalEditor d={d} m={m} done={done}/><MatchExtras d={d} m={m} done={done}/></div>
  if(!id)return <p className="empty">Cadastre um campeonato primeiro.</p>
  return <><Pick d={d} value={id} set={set}/>{!list.length&&<p className="empty">Nenhuma partida. Crie na aba Partidas.</p>}
   {!!list.length&&list.every(m=>m.status==='finalizada')&&<p className="empty">Todos os jogos foram encerrados.</p>}

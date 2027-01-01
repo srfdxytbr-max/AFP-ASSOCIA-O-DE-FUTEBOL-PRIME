@@ -107,3 +107,6 @@ button:disabled{opacity:.4;cursor:default}
 
 .anuncio{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:1rem;margin:.6rem 0;white-space:pre-wrap;overflow-wrap:anywhere}.anuncio small{color:var(--sky);margin-right:1rem}
 textarea{width:100%;background:#000;border:1px solid #34466b;border-radius:8px;padding:.6rem}
+
+.rank{display:flex;align-items:center;gap:.7rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.rank img{width:2.2rem;height:2.2rem;border-radius:50%;object-fit:cover}.rank small{display:block;color:var(--sky)}.rank strong{margin-left:auto;font-size:1.4rem}
+.trofeu{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #ffd24a66;border-radius:12px;padding:1rem;background:var(--panel)}.trofeu span{font-size:3rem}

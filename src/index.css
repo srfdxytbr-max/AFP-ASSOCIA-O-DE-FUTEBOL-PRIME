@@ -104,3 +104,6 @@ summary{cursor:pointer;color:var(--sky);padding:.6rem 0} details .score{margin-t
 .gols label{display:block}.gols input[type=checkbox]{width:1.3rem;height:1.3rem}
 
 button:disabled{opacity:.4;cursor:default}
+
+.anuncio{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:1rem;margin:.6rem 0;white-space:pre-wrap;overflow-wrap:anywhere}.anuncio small{color:var(--sky);margin-right:1rem}
+textarea{width:100%;background:#000;border:1px solid #34466b;border-radius:8px;padding:.6rem}

@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react'
 import {db,load,Data} from './db'
 import {standings,Match} from './standings'
 import Admin from './Admin'
+import {CoachArea,Posts} from './Coach'
 import {scorers,Squad} from './Goals'
 import Bracket from './Bracket'
 import './index.css'
@@ -29,7 +30,7 @@ function Table({d,comp,short}:{d:Data;comp:any;short?:boolean}){
  </tbody></table></div>
  {!short&&<p className="legend"><i className="azul"/>Líder {zones.map(z=><span key={z.id}><i className={z.color}/>{z.label} </span>)}<i className="cinza"/>Sem classificação especial</p>}</>
 }
-const links=[['','Início'],['serie/A','Série A'],['serie/B','Série B'],['copa/brasil','Copa do Brasil'],['copa/champs','AFP Champs'],['clubes','Clubes'],['admin','Diretoria']]
+const links=[['','Início'],['serie/A','Série A'],['serie/B','Série B'],['copa/brasil','Copa do Brasil'],['copa/champs','AFP Champs'],['clubes','Clubes'],['tecnico','Técnico'],['admin','Diretoria']]
 const Title=({t,sub}:{t:string;sub?:string})=><header className="title"><h1>{t}</h1>{sub&&<p>{sub}</p>}</header>
 function App(){
  const [d,setD]=useState<Data>(),[err,setErr]=useState(''),[route,setRoute]=useState(location.hash),[open,setOpen]=useState(false)
@@ -45,13 +46,14 @@ function App(){
  let body
  if(err)body=<p className="card" role="alert">Não foi possível carregar: {err}. <button onClick={refresh}>Tentar de novo</button></p>
  else if(!d)body=<p className="empty">Carregando…</p>
+ else if(page==='tecnico')body=<CoachArea d={d} refresh={refresh}/>
  else if(page==='admin')body=<Admin d={d} refresh={refresh}/>
  else if(page==='serie'){const c=current('Série '+arg);body=c?<><Title t={c.name} sub={'Temporada '+c.season}/><section className="panel"><Table d={d} comp={c}/></section>
   {[...new Set(d.matches.filter(m=>m.competition_id===c.id).map(m=>m.round))].sort((a,b)=>a-b).map(n=><section key={n}><h2>Rodada {n}</h2><Games d={d} list={d.matches.filter(m=>m.competition_id===c.id&&m.round===n).sort(by)}/></section>)}</>:<Title t={'Série '+arg} sub="Campeonato ainda não cadastrado."/>}
  else if(page==='copa'){const name=arg==='brasil'?'Copa do Brasil':'AFP Champs',c=current(name);body=<><Title t={name} sub={c?'Temporada '+c.season:'Ainda não cadastrada.'}/>{c&&<Bracket d={d} comp={c} Crest={Crest}/>}</>}
  else if(page==='clubes')body=<><Title t="Clubes filiados"/>{d.clubs.length?<div className="clubs">{d.clubs.map(c=><a key={c.id} href={'#/clube/'+c.id}><Crest c={c}/><b>{c.name}</b><small>{c.acronym}</small></a>)}</div>:<p className="empty">Nenhum clube cadastrado ainda.</p>}</>
  else if(page==='clube'){const c=club(d,+arg);body=c?<><header className="title profile"><Crest c={c}/><div><h1>{c.name}</h1><p>{c.acronym}, responsável: {c.president||'não informado'}</p></div></header>{c.info&&<p>{c.info}</p>}
-  <p>{d.entries.filter(e=>e.club_id===c.id).map(e=>{const k=d.competitions.find(x=>x.id===e.competition_id);return <span key={e.id} className="tag">{k.name} {k.season}</span>})}</p><Squad d={d} club={c.id}/><h2>Partidas</h2><Games d={d} list={d.matches.filter(m=>m.home_id===c.id||m.away_id===c.id).sort(by)}/></>:<Title t="Clube não encontrado"/>}
+  <p>{d.entries.filter(e=>e.club_id===c.id).map(e=>{const k=d.competitions.find(x=>x.id===e.competition_id);return <span key={e.id} className="tag">{k.name} {k.season}</span>})}</p><h2>Anúncios</h2><Posts d={d} club={c.id}/><Squad d={d} club={c.id}/><h2>Partidas</h2><Games d={d} list={d.matches.filter(m=>m.home_id===c.id||m.away_id===c.id).sort(by)}/></>:<Title t="Clube não encontrado"/>}
  else{const champ=d.competitions.filter(c=>c.champion_id).sort((a,b)=>a.season.localeCompare(b.season)).pop()
   body=<>{champ&&<a className="champion" href={'#/clube/'+champ.champion_id}><Crest c={club(d,champ.champion_id)}/><span><small>Campeão vigente, {champ.name} {champ.season}</small><b>{club(d,champ.champion_id)?.name}</b></span></a>}
   <div className="cols"><section><h2>Próximas partidas</h2><Games d={d} list={d.matches.filter(m=>m.status!=='finalizada').sort(by).slice(0,4)}/></section>

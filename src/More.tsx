@@ -6,10 +6,10 @@ export function Player({d,id}:{d:Data;id:number}){
  if(!p)return <p className="empty">Jogador não encontrado.</p>
  const c=clubOf(d,p.club_id),role=d.roles.find(r=>r.id===d.highlights.find(h=>h.player_id===id)?.role_id)
  const stats:[string,number][]=[['Gols',d.goals.filter(g=>g.player_id===id&&!g.own).length],['Assistências',d.goals.filter(g=>g.assist_id===id).length],['Craque do jogo',d.matches.filter(m=>m.motm_id===id).length],['Amarelos',d.cards.filter(x=>x.player_id===id&&x.color==='amarelo').length],['Vermelhos',d.cards.filter(x=>x.player_id===id&&x.color==='vermelho').length]]
- const titles=d.competitions.filter(k=>k.champion_id===p.club_id&&k.name!=='Amistosos')
+ const titles=d.competitions.filter(k=>d.player_titles.some(t=>t.player_id===id&&t.competition_id===k.id))
  return <><div className={role?'jogador destaque':'jogador'} style={role&&{'--c':role.color} as any}>{p.photo_url?<img src={p.photo_url} alt=""/>:<span>{p.name.slice(0,2).toUpperCase()}</span>}<h1>{p.name}</h1>{role&&<em>{role.name}</em>}<p>{p.position}{p.number!=null&&`, camisa ${p.number}`}</p><a className="tag" href={'#/clube/'+p.club_id}>{c?.name}</a></div>
   <div className="stats">{stats.map(([l,n])=><div key={l}><b>{n}</b><small>{l}</small></div>)}</div>
-  <h2>Títulos do clube atual</h2>{titles.length?titles.map(k=><p key={k.id} className="card">🏆 {k.name}, temporada {k.season}</p>):<p className="empty">Nenhum título ainda.</p>}</>
+  <h2>Títulos conquistados pelo jogador</h2>{titles.length?titles.map(k=><p key={k.id} className="card">🏆 {k.name}, temporada {k.season}</p>):<p className="empty">Nenhum título ainda.</p>}</>
 }
 const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 export function Search({d}:{d:Data}){

@@ -1,15 +1,17 @@
 import {useEffect,useState,FormEvent} from 'react'
 import {db,Data} from './db'
+import Highlights from './Highlights'
 import {Coaches} from './Coach'
 import {Placar,Participantes,Amistoso,Historico} from './Quick'
 type F=[key:string,label:string,type?:string,options?:[any,string][]]
 
 export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
- const [uid,setUid]=useState<string>(),[admins,setAdmins]=useState<any[]>([]),[tab,setTab]=useState('placar'),[edit,setEdit]=useState<any>({}),[msg,setMsg]=useState(''),[n,setN]=useState(0),[size,setSize]=useState(8)
+ const [uid,setUid]=useState<string>(),[admins,setAdmins]=useState<any[]>([]),[tab,setTab]=useState('placar'),[edit,setEdit]=useState<any>({}),[msg,setMsg]=useState(''),[n,setN]=useState(0),[size,setSize]=useState(8),[owner,setOwner]=useState(false)
  const loadAdmins=()=>db.from('admins').select('*').then(r=>setAdmins(r.data??[]))
  useEffect(()=>{const s=db.auth.onAuthStateChange((_,x)=>{setUid(x?.user.id);setTimeout(loadAdmins)});return()=>s.data.subscription.unsubscribe()},[])
  const done=(e:any)=>{setMsg(e?e.message:'Salvo.');if(!e){setN(x=>x+1);setEdit({});refresh();loadAdmins()}}
  const values=(e:FormEvent)=>{e.preventDefault();return new FormData(e.target as HTMLFormElement)}
+ useEffect(()=>{setOwner(false);if(uid)db.rpc('is_owner').then(r=>setOwner(r.data===true))},[uid])
  if(!uid)return <form onSubmit={async e=>{const f=values(e);const {error}=await db.auth.signInWithPassword({email:f.get('email') as string,password:f.get('senha') as string});setMsg(error?.message??'')}}>
   <h1>Diretoria</h1><input name="email" type="email" placeholder="E-mail" required/><input name="senha" type="password" placeholder="Senha" required/><button>Entrar</button><p role="alert">{msg}</p></form>
  if(!admins.some(a=>a.user_id===uid))return <p>Esta conta não tem acesso à diretoria. <button onClick={()=>db.auth.signOut()}>Sair</button></p>
@@ -42,8 +44,8 @@ export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
    if(!confirm(comp?'Excluir o campeonato e TODOS os jogos dele?':'Excluir este item?'))return
    if(comp){const r=await db.from('matches').delete().eq('competition_id',row.id);if(r.error)return done(r.error)}
    done((await db.from(tab).delete().eq('id',row.id)).error)}}>Excluir</button></p>
- return <><h1>Painel da diretoria</h1><div className="flex flex-wrap gap-2">{[['placar','Lançar placar'],['clubs','Clubes'],['players','Jogadores'],['competitions','Campeonatos'],['entries','Participantes'],['matches','Partidas'],['mata','Mata-mata'],['amistoso','Amistoso'],['historico','Histórico'],['zones','Zonas'],['coaches','Técnicos'],['admins','Administradores']].map(([k,l])=><button key={k} aria-pressed={tab===k} onClick={()=>{setTab(k);setEdit({});setMsg('')}}>{l}</button>)}<button onClick={()=>db.auth.signOut()}>Sair</button></div><p role="status">{msg}</p>
- {tab==='coaches'?<Coaches d={d} done={done}/>:tab==='historico'?<Historico d={d} done={done}/>:tab==='amistoso'?<Amistoso d={d} done={done}/>:tab==='placar'?<Placar d={d} done={done}/>:tab==='entries'?<Participantes d={d} done={done}/>:tab==='mata'?<form key={n} onSubmit={async e=>{const f=values(e),ids=f.getAll('club').map(Number);if(new Set(ids).size!==ids.length)return setMsg('Há clube repetido.');done((await db.rpc('criar_mata_mata',{p_name:f.get('name'),p_season:f.get('season'),p_clubs:ids})).error)}}>
+ return <><h1>Painel da diretoria</h1><div className="flex flex-wrap gap-2">{[['placar','Lançar placar'],['clubs','Clubes'],['players','Jogadores'],['competitions','Campeonatos'],['entries','Participantes'],['matches','Partidas'],['mata','Mata-mata'],['amistoso','Amistoso'],['historico','Histórico'],['zones','Zonas'],['coaches','Técnicos'],['admins','Administradores'],...(owner?[['destaques','Cargos']]:[])].map(([k,l])=><button key={k} aria-pressed={tab===k} onClick={()=>{setTab(k);setEdit({});setMsg('')}}>{l}</button>)}<button onClick={()=>db.auth.signOut()}>Sair</button></div><p role="status">{msg}</p>
+ {tab==='destaques'?<Highlights d={d} done={done}/>:tab==='coaches'?<Coaches d={d} done={done}/>:tab==='historico'?<Historico d={d} done={done}/>:tab==='amistoso'?<Amistoso d={d} done={done}/>:tab==='placar'?<Placar d={d} done={done}/>:tab==='entries'?<Participantes d={d} done={done}/>:tab==='mata'?<form key={n} onSubmit={async e=>{const f=values(e),ids=f.getAll('club').map(Number);if(new Set(ids).size!==ids.length)return setMsg('Há clube repetido.');done((await db.rpc('criar_mata_mata',{p_name:f.get('name'),p_season:f.get('season'),p_clubs:ids})).error)}}>
   <label>Competição<select name="name"><option>Copa do Brasil</option><option>AFP Champs</option></select></label><label>Temporada<input name="season" required/></label>
   <label>Quantidade de times<select value={size} onChange={e=>setSize(+e.target.value)}>{[2,4,8,16,32].map(x=><option key={x}>{x}</option>)}</select></label>
   {Array.from({length:size},(_,i)=><label key={i}>Jogo {(i>>1)+1}, {i%2?'visitante':'mandante'}<select name="club" required><option value="">Selecione</option>{clubs.map(x=><option key={x[0]} value={x[0]}>{x[1]}</option>)}</select></label>)}

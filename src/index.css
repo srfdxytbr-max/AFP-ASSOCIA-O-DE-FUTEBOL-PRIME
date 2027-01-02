@@ -120,4 +120,8 @@ textarea{width:100%;background:#000;border:1px solid #34466b;border-radius:8px;p
 .grupo{border:1px solid var(--line);border-radius:12px;padding:0 .8rem;margin:.6rem 0;background:var(--panel)}.grupo>summary{color:#fff;font-weight:700;font-size:1.1rem;padding:.8rem 0}
 .elenco+.elenco{margin-top:1.2rem;padding-top:1.2rem;border-top:2px solid var(--line)}
 
-.gk-titulo{color:#ffd24a;font:800 1.4rem 'Barlow Condensed',sans-serif;margin-bottom:.7rem}.jogador.goleiro{border-color:#ffd24a}.goleiro img,.goleiro>span{box-shadow:0 0 0 3px #ffd24a}
+.gk-titulo{color:#ffd24a;font:800 1.4rem 'Barlow Condensed',sans-serif;margin-bottom:.7rem}
+
+@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+.jogador.artilheiro{border:3px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--giro),#8a6200,#ffd24a,#fff6c2,#ffb300,#8a6200,#ffd24a,#fff6c2,#ffb300,#8a6200) border-box;animation:chroma 3s linear infinite}
+@keyframes chroma{to{--giro:360deg}}

@@ -38,6 +38,10 @@ export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
   if(row.status===null)row.status='agendada'
   done((edit.id?await db.from(tab).update(row).eq('id',edit.id):await db.from(tab).insert(row)).error)
  }
+ const item=(row:any)=><p key={row.id} className="card">{show(row)}<button onClick={()=>setEdit(row)}>Editar</button><button onClick={async()=>{const comp=tab==='competitions'
+   if(!confirm(comp?'Excluir o campeonato e TODOS os jogos dele?':'Excluir este item?'))return
+   if(comp){const r=await db.from('matches').delete().eq('competition_id',row.id);if(r.error)return done(r.error)}
+   done((await db.from(tab).delete().eq('id',row.id)).error)}}>Excluir</button></p>
  return <><h1>Painel da diretoria</h1><div className="flex flex-wrap gap-2">{[['placar','Lançar placar'],['clubs','Clubes'],['players','Jogadores'],['competitions','Campeonatos'],['entries','Participantes'],['matches','Partidas'],['mata','Mata-mata'],['amistoso','Amistoso'],['historico','Histórico'],['zones','Zonas'],['coaches','Técnicos'],['admins','Administradores']].map(([k,l])=><button key={k} aria-pressed={tab===k} onClick={()=>{setTab(k);setEdit({});setMsg('')}}>{l}</button>)}<button onClick={()=>db.auth.signOut()}>Sair</button></div><p role="status">{msg}</p>
  {tab==='coaches'?<Coaches d={d} done={done}/>:tab==='historico'?<Historico d={d} done={done}/>:tab==='amistoso'?<Amistoso d={d} done={done}/>:tab==='placar'?<Placar d={d} done={done}/>:tab==='entries'?<Participantes d={d} done={done}/>:tab==='mata'?<form key={n} onSubmit={async e=>{const f=values(e),ids=f.getAll('club').map(Number);if(new Set(ids).size!==ids.length)return setMsg('Há clube repetido.');done((await db.rpc('criar_mata_mata',{p_name:f.get('name'),p_season:f.get('season'),p_clubs:ids})).error)}}>
   <label>Competição<select name="name"><option>Copa do Brasil</option><option>AFP Champs</option></select></label><label>Temporada<input name="season" required/></label>
@@ -49,8 +53,7 @@ export default function Admin({d,refresh}:{d:Data;refresh:()=>void}){
  :<><form key={tab+edit.id+'-'+n} onSubmit={save}>{fields.map(([k,l,type,o])=><label key={k}>{l}{o?<select name={k} defaultValue={edit[k]??''}><option value="">Selecione</option>{o.map(x=><option key={x[0]} value={x[0]}>{x[1]}</option>)}</select>
    :<input name={k} type={type??'text'} min={type==='number'?0:undefined} accept={type==='file'?'image/*':undefined} defaultValue={type==='file'?undefined:k==='kickoff'?local(edit[k]):edit[k]??''}/>}</label>)}
    <button>{edit.id?'Salvar alterações':'Adicionar'}</button>{edit.id&&<button type="button" onClick={()=>setEdit({})}>Cancelar</button>}<p role="status">{msg}</p></form>
-  {d[tab as keyof Data].map(row=><p key={row.id} className="card">{show(row)}<button onClick={()=>setEdit(row)}>Editar</button><button onClick={async()=>{const comp=tab==='competitions'
-   if(!confirm(comp?'Excluir o campeonato e TODOS os jogos dele?':'Excluir este item?'))return
-   if(comp){const r=await db.from('matches').delete().eq('competition_id',row.id);if(r.error)return done(r.error)}
-   done((await db.from(tab).delete().eq('id',row.id)).error)}}>Excluir</button></p>)}</>}</>
+  {tab==='players'
+   ?d.clubs.map(c=>{const list=d.players.filter(x=>x.club_id===c.id);return list.length?<details key={c.id} className="grupo"><summary>{c.name} ({list.length})</summary>{list.sort((a,b)=>(a.number??999)-(b.number??999)).map(item)}</details>:null})
+   :d[tab as keyof Data].map(item)}</>}</>
 }

@@ -21,7 +21,8 @@ export function GoalEditor({d,m,done}:{d:Data;m:any;done:(e:any)=>void}){
    <label>Assistência (opcional)<select name="assist"><option value="">Nenhuma</option>{d.players.filter(p=>p.club_id===m.home_id||p.club_id===m.away_id).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
    <label>Minuto (opcional)<input name="minute" type="number" min="0"/></label><label><span>Gol contra</span><input name="own" type="checkbox"/></label><button>Adicionar gol</button></form></details>
 }
+const isGK=(p:any)=>/\b(GK|GOL)\b/i.test(p.position??'')
 export function Squad({d,club}:{d:Data;club:number}){
  const list=d.players.filter(p=>p.club_id===club).sort((a,b)=>(a.number??999)-(b.number??999))
- return <><h2>Elenco</h2>{list.length?<div className="clubs">{list.map(p=>{const n=d.goals.filter(g=>g.player_id===p.id&&!g.own).length;return <div key={p.id} className="jogador">{p.photo_url?<img src={p.photo_url} alt=""/>:<span>{p.name.slice(0,2).toUpperCase()}</span>}<b>{p.number!=null&&p.number+'. '}{p.name}</b><small>{p.position}</small><small>{n} {n===1?'gol':'gols'}</small></div>})}</div>:<p className="empty">Nenhum jogador cadastrado ainda.</p>}</>
+ return <><h2>Elenco</h2>{list.length?[list.filter(isGK),list.filter(p=>!isGK(p))].filter(x=>x.length).map((grupo,gi)=><div key={gi} className="clubs elenco">{grupo.map(p=>{const n=d.goals.filter(g=>g.player_id===p.id&&!g.own).length;return <div key={p.id} className="jogador">{p.photo_url?<img src={p.photo_url} alt=""/>:<span>{p.name.slice(0,2).toUpperCase()}</span>}<b>{p.number!=null&&p.number+'. '}{p.name}</b><small>{p.position}</small><small>{n} {n===1?'gol':'gols'}</small></div>})}</div>):<p className="empty">Nenhum jogador cadastrado ainda.</p>}</>
 }

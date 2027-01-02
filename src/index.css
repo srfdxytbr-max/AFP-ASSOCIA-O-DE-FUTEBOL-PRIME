@@ -116,3 +116,6 @@ textarea{width:100%;background:#000;border:1px solid #34466b;border-radius:8px;p
 .drop>div{position:absolute;top:calc(100% + .5rem);left:0;z-index:20;display:flex;flex-direction:column;gap:.2rem;min-width:12rem;padding:.4rem;background:#000;border:1px solid var(--line);border-radius:12px}
 .menu .drop>div a{border-radius:8px}
 @media(max-width:640px){.drop>div{position:static;margin-top:.3rem}}
+
+.grupo{border:1px solid var(--line);border-radius:12px;padding:0 .8rem;margin:.6rem 0;background:var(--panel)}.grupo>summary{color:#fff;font-weight:700;font-size:1.1rem;padding:.8rem 0}
+.elenco+.elenco{margin-top:1.2rem;padding-top:1.2rem;border-top:2px solid var(--line)}
